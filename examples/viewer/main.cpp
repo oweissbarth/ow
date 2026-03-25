@@ -8,6 +8,7 @@
 #include "ow/math/utils.h"
 #include "ow/math/vec3.h"
 #include "ow/render/openglrenderbackend.h"
+#include "ow/render/quadrenderengine.h"
 #include "ow/render/simplerenderengine.h"
 
 #include "examples/application/SDLWindowBackend.hpp"
@@ -17,42 +18,12 @@
 #include <memory>
 
 
+#include <glad/gl.h>
+
 #include <imgui.h>
-#include "imgui/bindings/imgui_impl_sdl2.h"
-#include "imgui/bindings/imgui_impl_opengl3.h"
-
-
-#include <glad/glad.h>
-
-#include <SDL2/SDL.h>
-#include <SDL2/SDL_syswm.h>
-
+#include "imgui_impl_opengl3.h"
 
 using namespace ow;
-
-
-
-    bool init_imgui(){
-        IMGUI_CHECKVERSION();
-        ImGui::CreateContext();
-        ImGuiIO &io = ImGui::GetIO();
-
-        if(!ImGui_ImplSDL2_InitForOpenGL(m_main_window, m_gl_context)){
-            std::cout << "Failed to init imgui"<< std:: endl;
-            return false;
-        }
-        if(!ImGui_ImplOpenGL3_Init()){
-            std::cout << "Failed to init imgui"<< std:: endl;
-            return false;
-        }
-        ImGui::StyleColorsDark();
-        return true;
-    }
-    static void shutdown_imgui(){
-        ImGui_ImplOpenGL3_Shutdown();
-        ImGui_ImplSDL2_Shutdown();
-        ImGui::DestroyContext();
-    }
 
 
 int main(int argc, char** argv)
@@ -62,12 +33,12 @@ int main(int argc, char** argv)
         return 1;
     }
 
-    auto app = SDLWindowBackend;
+    SDLWindowBackend app;
 
     constexpr int screen_width = 640;
     constexpr int screen_height = 480;
 
-    if(!app.intialize_window(screen_width, screen_height)){
+    if(!app.initialize_window(screen_width, screen_height)){
         std::cout << "Failed to initialize window" << std::endl;
         return 1;
     }
@@ -76,6 +47,8 @@ int main(int argc, char** argv)
 
     const render::OpenGLRenderBackend backend{};
     render::SimpleRenderEngine engine(backend);
+
+    render::QuadRenderEngine quad_engine(backend);
 
     for(const auto& object: scene->objects()){
         engine.register_object(*object);
@@ -87,27 +60,30 @@ int main(int argc, char** argv)
         return 1;
     }
 
+    if(!quad_engine.set_image(environmentMap)){
+        std::cout << "failed to set quad image" << std::endl;
+        return 1;
+    }
+
     if(!engine.prepare_render()){
         std::cout << "failed to prepare rendering "<< std:: endl;
         return 1;
     }
 
-    int width;
-    int height;
-    app.get_window_size(width, height);
-    if(!backend.setup_viewport(0, 0, width, height)){
+    if(!quad_engine.prepare_render()){
+        std::cout << "failed to prepare quad rendering "<< std:: endl;
+        return 1;
+    }
+
+    WindowBackend::WindowSize size = app.get_window_size();
+    if(!backend.setup_viewport(0, 0, size.width, size.height)){
         std::cout << "Failed to setup viewport" << std::endl;
         return 1;
     }
 
-    float aspect_ratio = static_cast<float>(width) / static_cast<float>(height);
+    float aspect_ratio = static_cast<float>(size.width) / static_cast<float>(size.height);
     constexpr float fov_degrees = 45.0F;
     float fov_radians = math::radians(fov_degrees);
-
-    if(!app.init_imgui()){
-        std::cout << "Failed to init imgui"<< std:: endl;
-        return 1;
-    }
     
     constexpr float near_plane = 0.1F;
     constexpr float far_plane = 100.F;
@@ -127,13 +103,9 @@ int main(int argc, char** argv)
         glClear(GL_COLOR_BUFFER_BIT);
         glEnable(GL_DEPTH_TEST);
         app.process_events();
-        app.process_imgui_events();
         should_quit = app.should_quit();
 
-        // feed inputs to dear imgui, start new frame
-        ImGui_ImplOpenGL3_NewFrame();
-        ImGui_ImplSDL2_NewFrame();
-        ImGui::NewFrame();
+        app.new_frame();
 
         interaction::View view = controller->view();
 
@@ -148,6 +120,8 @@ int main(int argc, char** argv)
 
         engine.render(viewMatrix, projectionMatrix, camPos);
 
+        //quad_engine.render(viewMatrix, projectionMatrix, camPos);
+
         // render your GUI
         ImGui::Begin("Demo window");
         ImGui::SliderFloat("Exposure", &exposure, -10, 10);
@@ -160,7 +134,6 @@ int main(int argc, char** argv)
         app.swap_buffers();
     }
 
-    app.shutdown_imgui();
     app.shutdown();
 
     return 0;

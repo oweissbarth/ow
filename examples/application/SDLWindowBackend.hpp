@@ -22,6 +22,10 @@ class SDLWindowBackend : public WindowBackend
     WindowSize get_window_size() override;
 
     void shutdown() override;
+
+    void new_frame() override;
+
+    [[nodiscard]] bool should_quit() const override;
   
   private:
     SDL_Window* m_main_window{};

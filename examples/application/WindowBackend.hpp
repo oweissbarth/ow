@@ -19,4 +19,8 @@ class WindowBackend
     virtual WindowSize get_window_size() = 0;
 
     virtual void shutdown() = 0;
+
+    [[nodiscard]] virtual bool should_quit() const = 0;
+
+    virtual void new_frame() = 0;
 };

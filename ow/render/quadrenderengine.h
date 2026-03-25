@@ -26,6 +26,6 @@ class QuadRenderEngine: public RenderEngine{
 
     private:
         Batch m_batch;
-        uint32_t m_texture;
+        Texture m_texture;
     };
 }

@@ -35,7 +35,12 @@ bool QuadRenderEngine::prepare_render() {
 }
 
 bool QuadRenderEngine::set_image(const cg::Image& image){
-    m_texture = m_backend.upload_texture(image);
+    auto opt_texture = m_backend.upload_texture(image);
+    if(!opt_texture.has_value()){
+        std::cout << "Failed to upload texture" << std::endl;
+        return false;
+    }
+    m_texture = opt_texture.value();
     return true;
 }
 

@@ -6,6 +6,7 @@
 #include "ow/render/renderengine.h"
 #include "ow/render/renderingbackend.h"
 #include "ow/render/shader.h"
+#include "ow/render/cubemapfilter.hpp"
 #include "simplerenderengine.h"
 
 
@@ -64,8 +65,17 @@ namespace ow::render {
     }
 
     bool SimpleRenderEngine::set_environment_map(const cg::Image& environmentMap) {
-        m_environmentMapTextureRef = m_backend.upload_texture(environmentMap);
-        return m_environmentMapTextureRef.has_value();
+        auto opt_equirectangular = m_backend.upload_texture(environmentMap);
+        if(!opt_equirectangular.has_value()){
+            std::cout << "Failed to upload environment map" << std::endl;
+            return false;
+        }
+        auto equirectangular = opt_equirectangular.value();
+
+        auto shader = Shader::from_files({"res/shaders/cubemapfilter.vert"}, {"res/shaders/cubemapfilter_from_equi.frag"});
+        auto opt_cubemap = filter_cubemap(m_backend, shader, equirectangular, 512, Texture::Format::RGBA16F);
+        
+        return true;
     }
 
     bool SimpleRenderEngine::render(const math::Mat4f& viewMatrix, const math::Mat4f& projectionMatrix, const math::Vec3f& cameraPosition) {
@@ -130,13 +140,6 @@ namespace ow::render {
 
             if(!m_backend.set_uniform(batch.shader_ref, Uniform<float>("emission", batch.mesh.material->emissive))){
                 std::cout << "Failed to set emission uniform" << std::endl;
-                return false;
-            }
-
-            
-
-            if(!m_backend.bind_texture(m_environmentMapTextureRef.value())){
-                std::cout << "Failed to bind texture" << std::endl;
                 return false;
             }
 

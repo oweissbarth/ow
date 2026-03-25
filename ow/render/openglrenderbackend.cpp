@@ -2,9 +2,10 @@
 #include "ow/render/shader.h"
 
 #include <cstdint>
-#include <glad/glad.h>
+#include <glad/gl.h>
 #include <GLFW/glfw3.h>
 #include <cassert>
+#include <stdexcept>
 
 namespace ow::render {
 
@@ -174,6 +175,25 @@ namespace ow::render {
         return true;
     }
 
+    bool OpenGLRenderBackend::set_uniform(const uint32_t shader_ref, const Uniform<int>& uniform) const{
+        GLint viewLoc = glGetUniformLocation(shader_ref, uniform.getName().c_str());
+        switch(uniform.getType()){
+            case UniformType::FLOAT:
+                glUniform1iv(viewLoc, 1, uniform.data());
+                break;
+            case UniformType::VEC2:
+                glUniform2iv(viewLoc, 1, uniform.data());
+                break;
+            case UniformType::VEC3:
+                glUniform3iv(viewLoc, 1, uniform.data());
+                break;
+            default:
+                std::cout << "Unknown uniform type" << std::endl;
+                return false;
+        }
+        return true;
+    }
+
     bool OpenGLRenderBackend::activate_shader(const Batch& batch) const{
         glUseProgram(batch.shader_ref);
         return true;
@@ -184,7 +204,7 @@ namespace ow::render {
         return true;
     }
 
-    uint32_t OpenGLRenderBackend::upload_texture(const cg::Image &image) const{
+    std::optional<Texture> OpenGLRenderBackend::upload_texture(const cg::Image &image) const{
         GLuint textureID;
         glGenTextures(1, &textureID);
         glBindTexture(GL_TEXTURE_2D, textureID);
@@ -194,16 +214,121 @@ namespace ow::render {
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
         glGenerateMipmap(GL_TEXTURE_2D);
-        return textureID;
+        Texture texture {
+            .format = Texture::Format::RGB16F,
+            .type = Texture::Type::TEXTURE_2D,
+            .texture_ref = textureID,
+
+        };
+        return texture;
     }
 
-    bool OpenGLRenderBackend::bind_texture(uint32_t texture_ref) const{
-        glBindTexture(GL_TEXTURE_2D, texture_ref);
+    std::optional<Texture> OpenGLRenderBackend::create_texture(unsigned int width, unsigned int height, Texture::Format format, Texture::Type type) const {
+        GLuint textureID;
+        glGenTextures(1, &textureID);
+        glBindTexture(GL_TEXTURE_2D, textureID);
+        
+        Texture texture {
+            .format = format,
+            .type = type,
+            .texture_ref = textureID,
+        };
+        return texture;
+
+    }
+
+
+    bool OpenGLRenderBackend::bind_texture(const Texture& texture) const{
+        glBindTexture(GL_TEXTURE_2D, texture.texture_ref);
         return true;
     }
 
     bool OpenGLRenderBackend::unbind_texture() const{
         glBindTexture(GL_TEXTURE_2D, 0);
+        return true;
+    }
+
+    bool OpenGLRenderBackend::clear_texture(const Texture& texture) const{
+        glBindTexture(GL_TEXTURE_2D, texture.texture_ref);
+        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB16F, 1, 1, 0, GL_RGB, GL_FLOAT, nullptr);
+        glBindTexture(GL_TEXTURE_2D, 0);
+        return true;
+    }
+
+    bool OpenGLRenderBackend::set_texture_parameter(const Texture& texture, Texture::Parameter parameter, Texture::ParameterValue value) const{
+        glBindTexture(GL_TEXTURE_2D, texture.texture_ref);
+        switch(parameter){
+            case Texture::Parameter::WRAP_S:
+                glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, static_cast<GLint>(value));
+                break;
+            case Texture::Parameter::WRAP_T:
+                glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, static_cast<GLint>(value));
+                break;
+            case Texture::Parameter::MIN_FILTER:
+                glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, static_cast<GLint>(value));
+                break;
+            case Texture::Parameter::MAG_FILTER:
+                glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, static_cast<GLint>(value));
+                break;
+            default:
+                std::cout << "Unknown texture parameter" << std::endl;
+                return false;
+        }
+        glBindTexture(GL_TEXTURE_2D, 0);
+        return true;
+    }
+
+     std::optional<Framebuffer> OpenGLRenderBackend::create_framebuffer(const FramebufferSpec& spec) const{
+        GLuint framebufferID;
+        glGenFramebuffers(1, &framebufferID);
+
+        Framebuffer framebuffer{
+            .framebuffer_ref = framebufferID,
+            .width = spec.width,
+            .height = spec.height
+        };
+
+        for(const auto& color_attachment_spec: spec.color_attachments){
+            if(color_attachment_spec.source == AttachmentSourceKind::External){
+                continue;
+            }
+            throw std::runtime_error("Not implemented: creating owned framebuffer attachments");
+        }
+
+        if(spec.depth_attachment.has_value()){
+            if(spec.depth_attachment->source == AttachmentSourceKind::External){
+                // we assume the depth attachment is already attached to the framebuffer
+                return framebuffer;
+            }
+            if(spec.depth_attachment->sampleable){
+                // Create a depth texture and attach it to the framebuffer
+                throw std::runtime_error("Not implemented: creating owned depth attachments");
+            }else{
+                // Create a depth renderbuffer and attach it to the framebuffer
+                glGenRenderbuffers(1, &framebuffer.depth_attachment->texture_ref);
+                glBindRenderbuffer(GL_RENDERBUFFER, framebuffer.depth_attachment->texture_ref);
+                glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH_COMPONENT24, spec.width, spec.height);
+                glBindRenderbuffer(GL_RENDERBUFFER, 0);
+                return framebuffer;
+            }
+        }
+        return framebuffer;
+     }
+
+     bool OpenGLRenderBackend::bind_framebuffer(const Framebuffer& framebuffer) const{
+        glBindFramebuffer(GL_FRAMEBUFFER, framebuffer.framebuffer_ref);
+        return true;
+     }
+
+    bool OpenGLRenderBackend::unbind_framebuffer() const{
+        glBindFramebuffer(GL_FRAMEBUFFER, 0);
+        return true;
+    }
+
+    bool OpenGLRenderBackend::bind_color_attachment(const Framebuffer& framebuffer, const Texture& texture, unsigned int attachment_index) const{
+        glBindFramebuffer(GL_FRAMEBUFFER, framebuffer.framebuffer_ref);
+        glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0 + attachment_index, GL_TEXTURE_2D, texture.texture_ref, 0);
+        glBindFramebuffer(GL_FRAMEBUFFER, 0);
         return true;
     }
     

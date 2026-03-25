@@ -2,7 +2,11 @@
 
 #include <SDL2/SDL.h>
 #include <SDL2/SDL_syswm.h>
-#include <glad/glad.h>
+#include <glad/gl.h>
+
+#include <imgui.h>
+#include "imgui_impl_sdl2.h"
+#include "imgui_impl_opengl3.h"
 
 #include <iostream>
 
@@ -52,8 +56,8 @@ bool SDLWindowBackend::initialize_window(int width, int height){
         
         SDL_GL_MakeCurrent(m_main_window, m_gl_context);
 
-        if (gladLoadGLLoader(static_cast<GLADloadproc>(SDL_GL_GetProcAddress)) == 0) {
-            std::cout << "Failed to initialize glad" << std::endl;
+        if (!gladLoadGL(reinterpret_cast<GLADloadfunc>(SDL_GL_GetProcAddress))) {
+            std::cout << "Failed to initialize glad\n";
             return false;
         }
 
@@ -66,6 +70,20 @@ bool SDLWindowBackend::initialize_window(int width, int height){
                 std::cout << "Not Wayland" << std::endl;
             }
         }
+        
+        IMGUI_CHECKVERSION();
+        ImGui::CreateContext();
+        ImGuiIO &io = ImGui::GetIO();
+        
+        if(!ImGui_ImplSDL2_InitForOpenGL(m_main_window, m_gl_context)){
+            std::cout << "Failed to init imgui"<< std:: endl;
+            return false;
+        }
+        if(!ImGui_ImplOpenGL3_Init()){
+            std::cout << "Failed to init imgui"<< std:: endl;
+            return false;
+        }
+        ImGui::StyleColorsDark();
         return true;
     }
 
@@ -75,6 +93,7 @@ void SDLWindowBackend::process_events(){
           for (auto& handler : m_event_handlers) {
             handler(event);
           }
+          ImGui_ImplSDL2_ProcessEvent(&event);
           switch (event.type) {
                 case SDL_QUIT:
                     m_should_quit = false;
@@ -105,7 +124,21 @@ WindowBackend::WindowSize SDLWindowBackend::get_window_size(){
     }
 
 void SDLWindowBackend::shutdown(){
+        ImGui_ImplOpenGL3_Shutdown();
+        ImGui_ImplSDL2_Shutdown();
+        ImGui::DestroyContext();
+
         SDL_GL_DeleteContext(m_gl_context);
         SDL_DestroyWindow(m_main_window);
         SDL_Quit();
+}
+
+bool SDLWindowBackend::should_quit() const{
+        return m_should_quit;
+}
+
+void SDLWindowBackend::new_frame(){
+        ImGui_ImplOpenGL3_NewFrame();
+        ImGui_ImplSDL2_NewFrame();
+        ImGui::NewFrame();
 }

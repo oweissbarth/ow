@@ -10,14 +10,18 @@ class ImGuiExample(ConanFile):
     generators = "CMakeDeps", "CMakeToolchain"
 
     def requirements(self):
-        self.requires("tinygltf/2.5.0")
-        self.requires("pcg-cpp/cci.20210406")
-        self.requires("glad/0.1.35")
-        self.requires("sdl/2.26.5")
-        self.requires("imgui/1.89.4")
-        self.requires("catch2/3.3.2")
+        self.requires("tinygltf/2.9.7")
+        self.requires("pcg-cpp/cci.20220409")
+        self.requires("glad/2.0.8")
+        self.requires("sdl/3.4.0")
+        self.requires("imgui/1.92.5")
+        self.requires("catch2/3.13.0")
         self.requires("glm/cci.20230113")
-        self.requires("stb/cci.20220909")
+        self.requires("spdlog/1.17.0")
+        self.requires("stb/cci.20240531", force=True)
+
+        # Previous versions don't build with newer c++ standards
+        self.requires("libiconv/1.18", override=True)
 
     def configure(self):
         self.options["glad"].gl_profile = "core"

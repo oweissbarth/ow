@@ -97,3 +97,4 @@ namespace ow::render {
 } // namespace ow::render
 
 template class ow::render::Uniform<float>;
+template class ow::render::Uniform<int>;

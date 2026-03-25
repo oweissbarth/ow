@@ -5,7 +5,7 @@
 #include <stdio.h>
 #include <iostream>
 
-#include <glad/glad.h>
+#include <glad/gl.h>
 
 #include <SDL2/SDL.h>
 #include <SDL2/SDL_syswm.h>
@@ -53,7 +53,7 @@ int main()
     }
     else SDL_GL_MakeCurrent(main_window, gl_context);
 
-    if (!gladLoadGLLoader((GLADloadproc)SDL_GL_GetProcAddress)) {
+    if (!gladLoadGL((GLADloadfunc)SDL_GL_GetProcAddress)) {
         std::cout << "Failed to initialize glad" << std::endl;
         return 1;
     }

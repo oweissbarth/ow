@@ -1,1 +1,1 @@
-conan install . --output-folder=build --build=missing --profile clang
+conan install . --output-folder=build --build=missing --profile clang -pr:a clang

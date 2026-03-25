@@ -1,11 +1,12 @@
 #pragma once
 
 #include "ow/render/batch.h"
+#include "ow/render/framebuffer.hpp"
 #include "ow/render/renderingbackend.h"
 
 #define GLFW_INCLUDE_NONE
 #include <GLFW/glfw3.h>
-#include <glad/glad.h>
+#include <glad/gl.h>
 
 #include <memory>
 
@@ -25,9 +26,17 @@ public:
     [[nodiscard]] bool buffer_geometry(Batch& batch) const override;
     [[nodiscard]] bool prepare_shader(const Shader& shader, Batch& batch) const override;
     [[nodiscard]] bool set_uniform(const uint32_t shader_ref, const Uniform<float>& uniform) const override;
-    [[nodiscard]] uint32_t upload_texture(const cg::Image& image) const override;
-    [[nodiscard]] bool bind_texture(uint32_t texture_ref) const override;
+    [[nodiscard]] bool set_uniform(const uint32_t shader_ref, const Uniform<int>& uniform) const override;
+    [[nodiscard]] std::optional<Texture> upload_texture(const cg::Image& image) const override;
+    [[nodiscard]] std::optional<Texture> create_texture(unsigned int width, unsigned int height, Texture::Format format, Texture::Type type) const override;
+    [[nodiscard]] bool bind_texture(const Texture& texture) const override;
     [[nodiscard]] bool unbind_texture() const override;
+    [[nodiscard]] bool clear_texture(const Texture& texture) const override;
+    [[nodiscard]] bool set_texture_parameter(const Texture& texture, Texture::Parameter parameter, Texture::ParameterValue value) const override;
+    [[nodiscard]] std::optional<Framebuffer> create_framebuffer(const FramebufferSpec& spec) const override;
+    [[nodiscard]] bool bind_framebuffer(const Framebuffer& framebuffer) const override;
+    [[nodiscard]] bool bind_color_attachment(const Framebuffer& framebuffer, const Texture& texture, unsigned int attachment_index) const override;
+    [[nodiscard]] bool unbind_framebuffer() const override;
     [[nodiscard]] bool activate_shader(const Batch& batch) const override;
     [[nodiscard]] bool deactivate_shader() const override;
     [[nodiscard]] bool draw(const Batch& batch) const override;
