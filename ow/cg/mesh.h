@@ -21,17 +21,17 @@ struct Mesh
     static Mesh create_quad(){
         Mesh mesh;
         mesh.vertices = {
-        math::Vec3f( 1.0F,  1.0F, 0.0F),  // top right
-        math::Vec3f( 1.0F, -1.0F, 0.0F),  // bottom right
-        math::Vec3f(-1.0F, -1.0F, 0.0F),  // bottom left
-        math::Vec3f(-1.0F,  1.0F, 0.0F)  // top left 
+            math::Vec3f(-1.0F,  1.0F, 0.0F),  // top left
+            math::Vec3f(-1.0F, -1.0F, 0.0F),  // bottom left
+            math::Vec3f( 1.0F, -1.0F, 0.0F),  // bottom right
+            math::Vec3f( 1.0F,  1.0F, 0.0F)   // top right
         };
 
         mesh.uvs = {
-            math::Vec2f( 1.0F, 1.0F),  // top right
-            math::Vec2f( 1.0F, 0.0F),  // bottom right
+            math::Vec2f( 0.0F, 1.0F),  // top left 
             math::Vec2f( 0.0F, 0.0F),  // bottom left
-            math::Vec2f( 0.0F, 1.0F)  // top left 
+            math::Vec2f( 1.0F, 0.0F),  // bottom right
+            math::Vec2f( 1.0F, 1.0F)  // top right
         };
 
         mesh.faces = {  // note that we start from 0!
