@@ -2,6 +2,6 @@
 
 #include "ow/cg/image.h"
 
-namespace ow::io::ImageLoader{
-    cg::Image load(const std::string& path);
+namespace ow::io::ImageLoader {
+cg::Image load(const std::string& path);
 }

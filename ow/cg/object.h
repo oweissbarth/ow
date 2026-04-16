@@ -3,17 +3,16 @@
 #include "mesh.h"
 #include "ow/math/mat4.h"
 
-#include <string>
 #include <memory>
+#include <string>
 #include <vector>
 
-namespace ow::cg{
+namespace ow::cg {
 
-struct Object
-{
-    std::string name;
-    std::vector<std::shared_ptr<Mesh>> meshes;
-    math::Mat4f transform;
+struct Object {
+  std::string name;
+  std::vector<std::shared_ptr<Mesh>> meshes;
+  math::Mat4f transform;
 };
 
-}
+}  // namespace ow::cg

@@ -1,13 +1,12 @@
 #pragma once
 
-
-#include <string>
 #include <any>
+#include <string>
 
 namespace ow::render {
 
-    struct DebugInfo{
-        std::string name;
-        std::any data;
-    };
+struct DebugInfo {
+  std::string name;
+  std::any data;
 };
+};  // namespace ow::render
