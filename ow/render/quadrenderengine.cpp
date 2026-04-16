@@ -49,7 +49,12 @@ bool QuadRenderEngine::register_object(const cg::Object& object) {
     return false;
 }
 
-bool QuadRenderEngine::render(const math::Mat4f& viewMatrix, const math::Mat4f& projectionMatrix, const math::Vec3f& cameraPosition){
+bool QuadRenderEngine::render(const math::Mat4f& viewMatrix, const math::Mat4f& projectionMatrix, const math::Vec3f& cameraPosition, int width, int height) {
+     if(!m_backend.clear()) [[unlikely]]{
+            spdlog::error("Failed to clear");
+            return false;
+        }
+
     if(!m_backend.clear()) [[unlikely]]{
             spdlog::error("Failed to clear");
             return false;

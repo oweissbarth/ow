@@ -2,6 +2,8 @@
 
 
 #include "ow/cg/pbr_material.h"
+#include "ow/math/mat4.h"
+#include "ow/math/quaternion.h"
 #include "tinygltf_pch.h"
 
 #include "gltf.h"
@@ -80,6 +82,48 @@ std::shared_ptr<cg::Camera> GLTFLoader::load_camera(const tinygltf::Node &node, 
 std::shared_ptr<cg::Object> GLTFLoader::load_object(const tinygltf::Node &node, const tinygltf::Model& model){
     auto gltf_object = model.meshes[node.mesh];
 
+
+    math::Mat4f transform;
+    if(!node.matrix.empty()){
+        transform(0, 0) = node.matrix[0];
+        transform(0, 1) = node.matrix[1];
+        transform(0, 2) = node.matrix[2];
+        transform(0, 3) = node.matrix[3];
+        transform(1, 0) = node.matrix[4];
+        transform(1, 1) = node.matrix[5];
+        transform(1, 2) = node.matrix[6];
+        transform(1, 3) = node.matrix[7];
+        transform(2, 0) = node.matrix[8];
+        transform(2, 1) = node.matrix[9];
+        transform(2, 2) = node.matrix[10];
+        transform(2, 3) = node.matrix[11];
+        transform(3, 0) = node.matrix[12];
+        transform(3, 1) = node.matrix[13];
+        transform(3, 2) = node.matrix[14];
+        transform(3, 3) = node.matrix[15];
+    }else{
+        math::Mat4f translation = math::Mat4f::identity();
+        if(!node.translation.empty()){
+            translation(3, 0) = node.translation[0];
+            translation(3, 1) = node.translation[1];
+            translation(3, 2) = node.translation[2];
+        }
+
+        math::Mat4f rotation = math::Mat4f::identity();
+        if(!node.rotation.empty()){
+            math::Quaternionf q(node.rotation[0], node.rotation[1], node.rotation[2], node.rotation[3]);
+            rotation = q.toMat4();
+        }
+
+        math::Mat4f scale = math::Mat4f::identity();
+        if(!node.scale.empty()){
+            scale(0, 0) = node.scale[0];
+            scale(1, 1) = node.scale[1];
+            scale(2, 2) = node.scale[2];
+        }
+        transform = translation * rotation * scale;
+    }
+
     math::Vec3f pos(0,0,0);
     if(!node.translation.empty()){
         pos = math::Vec3f(node.translation[0], node.translation[1], node.translation[2]);
@@ -87,6 +131,8 @@ std::shared_ptr<cg::Object> GLTFLoader::load_object(const tinygltf::Node &node, 
 
     std::shared_ptr<cg::Object> object = std::make_shared<cg::Object>();
     object->name = node.name;
+
+    object->transform = transform;
 
     std::vector<std::shared_ptr<cg::Mesh>> meshes;
 
@@ -107,8 +153,14 @@ std::shared_ptr<cg::Object> GLTFLoader::load_object(const tinygltf::Node &node, 
         mesh->vertices = vertices;
         mesh->normals = normals;
         mesh->faces = faces;
-
-        mesh->material = load_material(model.materials[prim.material]);
+        if(prim.material != -1)
+        {
+            mesh->material = load_material(model.materials[prim.material]);
+        }else{
+            // default material
+            mesh->material = std::make_shared<cg::PBRMaterial>();
+            mesh->material->albedo = {.6f, .6f, .6f};
+        }
 
         meshes.push_back(mesh);
     }
@@ -153,8 +205,16 @@ std::shared_ptr<cg::PBRMaterial> GLTFLoader::load_material(const tinygltf::Mater
         auto albedo = material.pbrMetallicRoughness.baseColorFactor;
         result->albedo = {static_cast<float>(albedo[0]), static_cast<float>(albedo[1]), static_cast<float>(albedo[2])};
     }
-    result->roughness = material.pbrMetallicRoughness.roughnessFactor;
-    result->metallic = material.pbrMetallicRoughness.metallicFactor;
+    if(material.pbrMetallicRoughness.metallicRoughnessTexture.index >= 0){
+        spdlog::warn("Metallic roughness textures not supported yet");
+        result->roughness = 0.5;
+        result->metallic = 0;
+
+    }else{
+        result->roughness = material.pbrMetallicRoughness.roughnessFactor;
+        result->metallic = material.pbrMetallicRoughness.metallicFactor;
+    }
+
     if(material.emissiveFactor.size() == 3){
         auto emission = material.emissiveFactor;
         result->emissive = {static_cast<float>(emission[0]), static_cast<float>(emission[1]), static_cast<float>(emission[2])};

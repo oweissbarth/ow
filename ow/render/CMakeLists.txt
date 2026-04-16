@@ -1,5 +1,6 @@
 file(GLOB owrender_SRC
      "*.cpp"
+     "passes/*.cpp"
 )
 
 find_package(glad CONFIG REQUIRED)

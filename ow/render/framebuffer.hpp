@@ -14,7 +14,7 @@ namespace ow::render {
 
 
     struct AttachmentSpec{
-        Texture::Format format;
+        Texture::StorageFormat format;
         bool sampleable;
         AttachmentSourceKind source = AttachmentSourceKind::Owned;
     };

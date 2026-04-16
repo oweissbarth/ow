@@ -18,6 +18,13 @@ class Mat4{
         m_data = {xx, xy, xz, xw, yx, yy, yz, yw, zx, zy, zz, zw, wx, wy, wz, ww};
     }
 
+    explicit Mat4(const Mat3<T>& mat3){
+        m_data = {mat3(0,0), mat3(0,1), mat3(0,2), 0,
+                  mat3(1,0), mat3(1,1), mat3(1,2), 0,
+                  mat3(2,0), mat3(2,1), mat3(2,2), 0,
+                    0, 0, 0, 1};
+    }
+
     static Mat4<T> identity(){
         return Mat4<T>(1, 0, 0, 0,
                        0, 1, 0, 0,

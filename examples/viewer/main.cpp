@@ -46,7 +46,7 @@ int main(int argc, char** argv)
     auto scene = io::GLTFLoader::load(std::string(argv[1]));
 
     const render::OpenGLRenderBackend backend{};
-if(!backend.init()){
+    if(!backend.init()){
         spdlog::error("Failed to initialize OpenGL backend");
         return 1;
     }
@@ -122,7 +122,7 @@ if(!backend.init()){
 
         engine.set_exposure(exposure);
 
-        engine.render(viewMatrix, projectionMatrix, camPos);
+        engine.render(viewMatrix, projectionMatrix, camPos, size.width, size.height);
 
         //quad_engine.render(viewMatrix, projectionMatrix, camPos);
 

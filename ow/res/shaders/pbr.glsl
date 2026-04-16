@@ -4,6 +4,11 @@ vec3 fresnelSchlick(float cosTheta, vec3 F0)
 {
     return F0 + (1.0 - F0) * pow(clamp(1.0 - cosTheta, 0.0, 1.0), 5.0);
 }
+
+vec3 fresnelSchlickRoughness(float cosTheta, vec3 F0, float roughness)
+{
+    return F0 + (max(vec3(1.0 - roughness), F0) - F0) * pow(clamp(1.0 - cosTheta, 0.0, 1.0), 5.0);
+}
   
 float DistributionGGX(vec3 N, vec3 H, float roughness)
 {
@@ -42,6 +47,8 @@ float GeometrySmith(vec3 N, vec3 V, vec3 L, float roughness)
 
 vec3 pbr(vec3 N, vec3 V, vec3 albedo, float roughness, float metallic, vec3 WorldPos, vec3 lightPosition, vec3 lightColor)
 {
+    vec3 R = reflect(-V, N);
+ 
     vec3 F0 = vec3(0.04); 
     F0 = mix(F0, albedo, metallic);
 
@@ -49,30 +56,45 @@ vec3 pbr(vec3 N, vec3 V, vec3 albedo, float roughness, float metallic, vec3 Worl
     vec3 Lo = vec3(0.0);
 
     // calculate per-light radiance
-    vec3 L = normalize(lightPosition - WorldPos);
-    vec3 H = normalize(V + L);
-    float distance    = length(lightPosition - WorldPos);
-    float attenuation = 1.0 / (distance * distance);
-    vec3 radiance     = lightColor * attenuation;
-    
-    // cook-torrance brdf
-    float NDF = DistributionGGX(N, H, roughness);
-    float G   = GeometrySmith(N, V, L, roughness);
-    vec3 F    = fresnelSchlick(max(dot(H, V), 0.0), F0);
-    
+    {
+        vec3 L = normalize(lightPosition - WorldPos);
+        vec3 H = normalize(V + L);
+        float distance    = length(lightPosition - WorldPos);
+        float attenuation = 1.0 / (distance * distance);
+        vec3 radiance     = lightColor * attenuation;
+        
+        // cook-torrance brdf
+        float NDF = DistributionGGX(N, H, roughness);
+        float G   = GeometrySmith(N, V, L, roughness);
+        vec3 F    = fresnelSchlick(max(dot(H, V), 0.0), F0);
+
+        vec3 numerator    = NDF * G * F;
+        float denominator = 4.0 * max(dot(N, V), 0.0) * max(dot(N, L), 0.0) + 0.0001; // + 0.0001 to prevent divide by zero
+        vec3 specular = numerator / denominator;
+        
+        vec3 kS = F;
+        vec3 kD = vec3(1.0) - kS;
+        kD *= 1.0 - metallic;
+
+        // direct lighting
+        float NdotL = max(dot(N, L), 0.0);
+        Lo = (kD * albedo / PI + specular) * radiance * NdotL;
+    }
+    vec3 F = fresnelSchlickRoughness(max(dot(N, V), 0.0), F0, roughness);
+
     vec3 kS = F;
-    vec3 kD = vec3(1.0) - kS;
-    kD *= 1.0 - metallic;
-    
-    vec3 numerator    = NDF * G * F;
-    float denominator = 4.0 * max(dot(N, V), 0.0) * max(dot(N, L), 0.0) + 0.0001;
-    vec3 specular     = numerator / denominator;  
+    vec3 kD = 1.0 - kS;
+    kD = kD * (1.0 - metallic);
 
-    // add to outgoing radiance Lo
-    float NdotL = max(dot(N, L), 0.0);
-    Lo = (kD * albedo / PI + specular) * radiance * NdotL; 
+    vec3 irradiance = texture(irradianceMap, N).rgb;
+    vec3 diffuse = irradiance * albedo;
 
-    vec3 ambient =vec3(0.03) * albedo;
+    const int MAX_MIP_LEVELS = 5;
+    vec3 prefilteredColor = textureLod(prefilteredEnvMap, R, roughness * float(MAX_MIP_LEVELS)).rgb;
+    vec2 envBRDF  = texture(brdfLUT, vec2(max(dot(N, V), 0.0), roughness)).rg;
+    vec3 specular = prefilteredColor * (F * envBRDF.x + envBRDF.y);
 
-    return Lo;
-} 
+    vec3 ambient = kD * diffuse + specular;
+
+    return Lo + ambient;
+}

@@ -6,14 +6,19 @@ namespace ow::render {
 
 
 struct Texture {
-enum class Format{
+enum class StorageFormat{
     RGBA16F,
-    RGB16F
+    RGB16F,
+    DEPTH24
 };
 
-enum class Type{
+enum class Target{
     TEXTURE_CUBEMAP,
     TEXTURE_2D
+};
+
+enum class DataType{
+    FLOAT,
 };
 
 enum class Parameter{
@@ -28,12 +33,16 @@ enum class ParameterValue{
     LINEAR,
     NEAREST,
     CLAMP_TO_EDGE,
+    LINEAR_MIPMAP_LINEAR
 };
 
 
-Format format;
-Type type;
+StorageFormat format;
+Target target;
+DataType type;
 uint32_t texture_ref;
+std::size_t width;
+std::size_t height;
 
 
 };
