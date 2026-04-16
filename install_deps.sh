@@ -1,1 +1,1 @@
-conan install . --output-folder=build --build=missing --profile clang -pr:a clang
+conan install . --output-folder=build --build=missing --profile clang -pr:a clang -s build_type=Debug
