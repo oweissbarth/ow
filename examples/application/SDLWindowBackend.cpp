@@ -8,12 +8,12 @@
 #include "imgui_impl_sdl2.h"
 #include "imgui_impl_opengl3.h"
 
-#include <iostream>
+#include <spdlog/spdlog.h>
 
 
 bool SDLWindowBackend::initialize_window(int width, int height){
         if (SDL_Init(SDL_INIT_EVENTS) < 0) {
-            std::cout << "Failed to initialize SDL: " << SDL_GetError() << std::endl;
+            spdlog::error("Failed to initialize SDL: {}", SDL_GetError());
             return false;
         }
 
@@ -43,21 +43,21 @@ bool SDLWindowBackend::initialize_window(int width, int height){
         // CREATE AND SDL WINDOW CONFIGURED FOR OPENGL:
         m_main_window = SDL_CreateWindow("OpenGL Init Example", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, width, height, SDL_WINDOW_OPENGL);
         if (m_main_window == nullptr) {
-            std::cout <<"Failed to create window: " << SDL_GetError() << std::endl;
+            spdlog::error("Failed to create window: {}", SDL_GetError());
             return false;
         }
 
         // CREATE THE OPENGL CONTEXT AND MAKE IT CURRENT:
         m_gl_context = SDL_GL_CreateContext(m_main_window);
         if(m_gl_context == nullptr) {
-            std::cout << "Failed to create OpenGL context" << std::endl;
+            spdlog::error("Failed to create OpenGL context");
             return false;
         }
         
         SDL_GL_MakeCurrent(m_main_window, m_gl_context);
 
         if (!gladLoadGL(reinterpret_cast<GLADloadfunc>(SDL_GL_GetProcAddress))) {
-            std::cout << "Failed to initialize glad\n";
+            spdlog::error("Failed to initialize glad");
             return false;
         }
 
@@ -65,9 +65,9 @@ bool SDLWindowBackend::initialize_window(int width, int height){
         SDL_VERSION(&info.version)
         if (SDL_GetWindowWMInfo(m_main_window,&info) != 0U) {
             if (info.subsystem == SDL_SYSWM_WAYLAND) {
-                std::cout << "Wayland detected" << std::endl;
+                spdlog::info("Wayland detected");
             }else{
-                std::cout << "Not Wayland" << std::endl;
+                spdlog::info("Not Wayland");
             }
         }
         
@@ -76,11 +76,11 @@ bool SDLWindowBackend::initialize_window(int width, int height){
         ImGuiIO &io = ImGui::GetIO();
         
         if(!ImGui_ImplSDL2_InitForOpenGL(m_main_window, m_gl_context)){
-            std::cout << "Failed to init imgui"<< std:: endl;
+            spdlog::error("Failed to init imgui");
             return false;
         }
         if(!ImGui_ImplOpenGL3_Init()){
-            std::cout << "Failed to init imgui"<< std:: endl;
+            spdlog::error("Failed to init imgui");
             return false;
         }
         ImGui::StyleColorsDark();

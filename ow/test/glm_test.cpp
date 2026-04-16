@@ -10,7 +10,7 @@
 
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/catch_approx.hpp>
-#include <iostream>
+#include <spdlog/spdlog.h>
 
 
 
@@ -131,7 +131,7 @@ TEST_CASE("Mat4 inversion compare glm", "[Mat4]"){
         7.0, 8.0, 9.0, 0.0
     );
 
-    std::cout << mat1 << std::endl;
+    spdlog::info("mat4 test input prepared");
 
     glm::mat4 glm_mat1(
         1.0, 2.0, 3.0, 4.0,
@@ -140,13 +140,13 @@ TEST_CASE("Mat4 inversion compare glm", "[Mat4]"){
         7.0, 8.0, 9.0, 0.0
     );
 
-    std::cout << glm::to_string(glm_mat1) << std::endl;
+    spdlog::info("{}", glm::to_string(glm_mat1));
 
     ow::math::Mat4<double> mat2 = mat1.inverse();
-    std::cout << mat2 << std::endl;
+    spdlog::info("matrix inversion result computed");
 
     glm::mat4 glm_mat2 = glm::inverse(glm_mat1);
-    std::cout << glm::to_string(glm_mat2) << std::endl;
+    spdlog::info("{}", glm::to_string(glm_mat2));
 
 
     REQUIRE(Catch::Approx(mat2(0, 0)).margin(1e-6) == glm_mat2[0][0]);

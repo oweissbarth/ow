@@ -11,6 +11,7 @@
 #include "ow/math/vec3.h"
 #include <cstdint>
 #include <memory>
+#include <spdlog/spdlog.h>
 
 
 
@@ -35,7 +36,7 @@ std::shared_ptr<cg::Scene> GLTFLoader::load(const std::string& path){
     }
 
     if(!loaded) {
-        std::cout << err<< std::endl;
+        spdlog::error("{}", err);
         return std::shared_ptr<cg::Scene>{};
     }
 
@@ -96,11 +97,11 @@ std::shared_ptr<cg::Object> GLTFLoader::load_object(const tinygltf::Node &node, 
         std::vector<math::Vec3<short>> faces;
 
         vertices = load_from_buffer<float>(model.accessors[prim.attributes["POSITION"]], model);
-        std::cout << "loaded " <<vertices.size() << " vertices"<<std::endl;
+        spdlog::info("loaded {} vertices", vertices.size());
         normals = load_from_buffer<float>(model.accessors[prim.attributes["NORMAL"]], model);
-        std::cout << "loaded " <<normals.size() << " normals"<<std::endl;
+        spdlog::info("loaded {} normals", normals.size());
         faces = load_from_buffer<short>(model.accessors[prim.indices], model);
-        std::cout << "loaded " <<faces.size() << " faces"<<std::endl;
+        spdlog::info("loaded {} faces", faces.size());
 
         std::shared_ptr mesh = std::make_shared<cg::Mesh>();
         mesh->vertices = vertices;
@@ -139,7 +140,7 @@ std::vector<math::Vec3<T>> GLTFLoader::load_from_buffer(const tinygltf::Accessor
     
     for(auto i = 0; i < numberOfVectors; i++){
         math::Vec3<T> v(b[3*i], b[3*i+1], b[3*i+2]);
-        //std::cout << v << std::endl;
+        // spdlog::debug("{}", v);
         data.push_back(v);
     }
     return data;

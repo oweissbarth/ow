@@ -6,6 +6,7 @@
 #include <GLFW/glfw3.h>
 #include <cassert>
 #include <stdexcept>
+#include <spdlog/spdlog.h>
 
 namespace ow::render {
 
@@ -19,9 +20,12 @@ namespace ow::render {
                  const void* userParam )
     {
         if(type == GL_DEBUG_TYPE_ERROR){
-            fprintf( stderr, " ** GL ERROR ** type = 0x%x, severity = 0x%x, message = %s\n", type, severity, message);
+            //fprintf( stderr, " ** GL ERROR ** type = 0x%x, severity = 0x%x, message = %s\n", type, severity, message);
+            spdlog::error("GL ERROR: type = 0x{:x}, severity = 0x{:x}, message = {}", type, severity, message);
+            
             assert(false);
         }else{
+            //spdlog::info("GL CALLBACK: type = 0x{:x}, severity = 0x{:x}, message = {}", type, severity, message);
             //fprintf( stderr, "GL CALLBACK: type = 0x%x, severity = 0x%x, message = %s\n", type, severity, message);
         }
  
@@ -120,7 +124,7 @@ namespace ow::render {
             glGetShaderiv(vertID, GL_INFO_LOG_LENGTH, &infoLogLength);
             std::vector<GLchar> infoLog(infoLogLength);
             glGetShaderInfoLog(vertID, infoLogLength, nullptr, infoLog.data());
-            std::cout << "failed to compile vertex shader\n"<<infoLog.data() << std::endl;
+            spdlog::error("failed to compile vertex shader: {}", infoLog.data());
             return false;
         }
         glCompileShader(fragID);
@@ -130,7 +134,7 @@ namespace ow::render {
             glGetShaderiv(fragID, GL_INFO_LOG_LENGTH, &infoLogLength);
             std::vector<GLchar> infoLog(infoLogLength);
             glGetShaderInfoLog(fragID, infoLogLength, nullptr, infoLog.data());
-            std::cout << "failed to compile fragment shader:\n"<<infoLog.data() << std::endl;
+            spdlog::error("failed to compile fragment shader: {}", infoLog.data());
             return false;
         }
 
@@ -144,7 +148,7 @@ namespace ow::render {
             glGetProgramiv(batch.shader_ref, GL_INFO_LOG_LENGTH, &infoLogLength);
             std::vector<GLchar> infoLog(infoLogLength);
             glGetProgramInfoLog(batch.shader_ref, infoLogLength, nullptr, infoLog.data());
-            std::cout << "failed to link shader:\n"<< infoLog.data() << std::endl;
+            spdlog::error("failed to link shader: {}", infoLog.data());
             return false;
         }
         return true;
@@ -169,7 +173,7 @@ namespace ow::render {
                 glUniformMatrix4fv(viewLoc, 1, GL_FALSE, uniform.data());
                 break;
             default:
-                std::cout << "Unknown uniform type" << std::endl;
+                spdlog::error("Unknown uniform type");
                 return false;
         }
         return true;
@@ -188,7 +192,7 @@ namespace ow::render {
                 glUniform3iv(viewLoc, 1, uniform.data());
                 break;
             default:
-                std::cout << "Unknown uniform type" << std::endl;
+                spdlog::error("Unknown uniform type");
                 return false;
         }
         return true;

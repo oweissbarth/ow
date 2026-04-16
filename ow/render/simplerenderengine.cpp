@@ -8,6 +8,7 @@
 #include "ow/render/shader.h"
 #include "ow/render/cubemapfilter.hpp"
 #include "simplerenderengine.h"
+#include <spdlog/spdlog.h>
 
 
 namespace ow::render {
@@ -39,18 +40,18 @@ namespace ow::render {
         // Buffer geometry
         for(auto& batch: m_batches){
             if(!m_backend.buffer_geometry(batch)){
-                std::cout << "Failed to buffer geometry" << std::endl;
+                spdlog::error("Failed to buffer geometry");
                 return false;
             }
         }
-        std::cout << "Buffered geometry for "<< m_batches.size() << " batches" << std::endl;
+        spdlog::info("Buffered geometry for {} batches", m_batches.size());
         // Setup textures
 
         // Setup shaders
         auto shader = Shader::from_files({"res/shaders/simple.vert"}, {"res/shaders/simple.frag", "res/shaders/pbr.glsl"});
         for(auto& batch: m_batches){
             if(!m_backend.prepare_shader(shader, batch)){
-                std::cout << "Failed to prepare shader" << std::endl;
+                spdlog::error("Failed to prepare shader");
                 return false;
             }
         }
@@ -67,7 +68,7 @@ namespace ow::render {
     bool SimpleRenderEngine::set_environment_map(const cg::Image& environmentMap) {
         auto opt_equirectangular = m_backend.upload_texture(environmentMap);
         if(!opt_equirectangular.has_value()){
-            std::cout << "Failed to upload environment map" << std::endl;
+            spdlog::error("Failed to upload environment map");
             return false;
         }
         auto equirectangular = opt_equirectangular.value();
@@ -81,7 +82,7 @@ namespace ow::render {
     bool SimpleRenderEngine::render(const math::Mat4f& viewMatrix, const math::Mat4f& projectionMatrix, const math::Vec3f& cameraPosition) {
 
         if(!m_backend.clear()) [[unlikely]]{
-            std::cout << "Failed to clear" << std::endl;
+            spdlog::error("Failed to clear");
             return false;
         }
 
@@ -104,42 +105,42 @@ namespace ow::render {
                 return false;
             }
             if(!m_backend.set_uniform(batch.shader_ref, Uniform<float>("modelViewProjectionMatrix", modelViewProjectionMatrix))){
-                std::cout << "Failed to set modelViewProjectionMatrix uniform" << std::endl;
+                spdlog::error("Failed to activate shader for environment map");
                 return false;
             }
             if(!m_backend.set_uniform(batch.shader_ref, Uniform<float>("normalMatrix", normalMatrix))){
-                std::cout << "Failed to set normalMatrix uniform" << std::endl;
+                spdlog::error("Failed to set viewMatrix uniform for environment map");
                 return false;
             }
             if(!m_backend.set_uniform(batch.shader_ref, Uniform<float>("cameraPosition", cameraPosition))){
-                std::cout << "Failed to set cameraPosition uniform" << std::endl;
+                spdlog::error("Failed to set projectionMatrix uniform for environment map");
                 return false;
             }
 
-            if(!m_backend.set_uniform(batch.shader_ref, Uniform<float>("exposure", m_exposure))){
-                std::cout << "Failed to set exposure uniform" << std::endl;
+            if(!m_backend.bind_texture(m_environmentMapTexture, 0)){
+            spdlog::error("Failed to bind texture for environment map");
                 return false;
             }
 
             // Material
 
-            if(!m_backend.set_uniform(batch.shader_ref, Uniform<float>("albedo", batch.mesh.material->albedo))){
-                std::cout << "Failed to set albedo uniform" << std::endl;
+            if(!m_backend.enable_depth_test(false)){
+            spdlog::error("Failed to disable depth test for environment map");
                 return false;
             }
 
-            if(!m_backend.set_uniform(batch.shader_ref, Uniform<float>("roughness", batch.mesh.material->roughness))){
-                std::cout << "Failed to set roughness uniform" << std::endl;
+            if(!m_backend.bind_framebuffer(m_hdrColorBuffer)){
+            spdlog::error("Failed to bind HDR framebuffer");
                 return false;
             }
 
-            if(!m_backend.set_uniform(batch.shader_ref, Uniform<float>("metallic", batch.mesh.material->metallic))){
-                std::cout << "Failed to set metallic uniform" << std::endl;
+            if(!m_backend.clear()) [[unlikely]]{
+            spdlog::error("Failed to clear");
                 return false;
             }
 
-            if(!m_backend.set_uniform(batch.shader_ref, Uniform<float>("emission", batch.mesh.material->emissive))){
-                std::cout << "Failed to set emission uniform" << std::endl;
+            if(!m_backend.draw(m_environmentMapBatch)){
+            spdlog::error("Failed to draw environment map");
                 return false;
             }
 
@@ -148,7 +149,7 @@ namespace ow::render {
             }
 
             if(!m_backend.deactivate_shader()){
-                std::cout << "Failed to deactivate shader" << std::endl;
+            spdlog::error("Failed to deactivate shader for environment map");
                 return false;
             }
 

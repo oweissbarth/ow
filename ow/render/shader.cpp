@@ -1,6 +1,6 @@
 #include "shader.h"
 #include "ow/utils/fileio.h"
-#include <iostream>
+#include <spdlog/spdlog.h>
 
 namespace ow::render{
     Shader Shader::from_files(std::vector<std::string> vertex_shader, std::vector<std::string> fragment_shader) {
@@ -8,20 +8,20 @@ namespace ow::render{
         std::string fragment_shader_str;
 
         for (const auto& path : vertex_shader) {
-            std::cout << "reading vertex shader from " << path << std::endl;
+            spdlog::info("reading vertex shader from {}", path);
             const auto file_contents = utils::read_file(path);
             if(!file_contents.has_value()){
-                std::cout << "failed to read file " << path << std::endl;
+                spdlog::error("failed to read file {}", path);
                 continue;
             }
             vertex_shader_str += file_contents.value() + "\n";
         }
 
         for (const auto& path : fragment_shader) {
-            std::cout << "reading fragment shader from " << path << std::endl;
+            spdlog::info("reading fragment shader from {}", path);
             const auto file_contents = utils::read_file(path);
             if(!file_contents.has_value()){
-                std::cout << "failed to read file " << path << std::endl;
+                spdlog::error("failed to read file {}", path);
                 continue;
             }
             fragment_shader_str += file_contents.value() + "\n";

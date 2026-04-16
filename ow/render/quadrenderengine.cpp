@@ -1,5 +1,6 @@
 #include "ow/render/quadrenderengine.h"
 #include "ow/render/batch.h"
+#include <spdlog/spdlog.h>
 
 
 namespace ow::render {
@@ -19,14 +20,14 @@ bool QuadRenderEngine::prepare_render() {
     m_batch.mesh = quad;
 
     if(!m_backend.buffer_geometry(m_batch)){
-        std::cout << "Failed to buffer geometry" << std::endl;
+        spdlog::error("Failed to buffer geometry");
         return false;
     }
 
     auto shader = render::Shader::from_files({"res/shaders/quad.vert"}, {"res/shaders/quad.frag"});
 
     if(!m_backend.prepare_shader(shader, m_batch)){
-        std::cout << "Failed to prepare shader" << std::endl;
+        spdlog::error("Failed to prepare shader");
         return false;
     }
 
@@ -37,7 +38,7 @@ bool QuadRenderEngine::prepare_render() {
 bool QuadRenderEngine::set_image(const cg::Image& image){
     auto opt_texture = m_backend.upload_texture(image);
     if(!opt_texture.has_value()){
-        std::cout << "Failed to upload texture" << std::endl;
+        spdlog::error("Failed to upload texture");
         return false;
     }
     m_texture = opt_texture.value();
@@ -50,32 +51,32 @@ bool QuadRenderEngine::register_object(const cg::Object& object) {
 
 bool QuadRenderEngine::render(const math::Mat4f& viewMatrix, const math::Mat4f& projectionMatrix, const math::Vec3f& cameraPosition){
     if(!m_backend.clear()) [[unlikely]]{
-            std::cout << "Failed to clear" << std::endl;
+            spdlog::error("Failed to clear");
             return false;
         }
 
         if(!m_backend.activate_shader(m_batch)){
-            std::cout << "Failed to activate shader" << std::endl;
+            spdlog::error("Failed to activate shader");
             return false;
         }
 
         if(!m_backend.bind_texture(m_texture)){
-            std::cout << "Failed to bind texture" << std::endl;
+            spdlog::error("Failed to bind texture");
             return false;
         }
 
 
         if(!m_backend.draw(m_batch)) [[unlikely]]{
-            std::cout << "Drawing failed" << std::endl;
+            spdlog::error("Drawing failed");
         }
 
         if(!m_backend.deactivate_shader()){
-            std::cout << "Failed to deactivate shader" << std::endl;
+            spdlog::error("Failed to deactivate shader");
             return false;
         }
 
         if(!m_backend.unbind_texture()){
-            std::cout << "Failed to unbind texture" << std::endl;
+            spdlog::error("Failed to unbind texture");
             return false;
         }
 

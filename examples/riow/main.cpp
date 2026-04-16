@@ -15,6 +15,7 @@
 #include <cmath>
 #include <limits>
 #include <unistd.h>
+#include <spdlog/spdlog.h>
 
 using namespace ow;
 
@@ -90,7 +91,7 @@ cg::HittableList final_scene()
                 {
                     sphere_mat = std::make_shared<cg::Dielectric>(1.5);
                 }
-                std::cout << "adding sphere" << std::endl;
+                spdlog::debug("adding sphere");
                 world.add(std::make_shared<cg::Sphere>(position, 0.2, sphere_mat));
             }
         }
@@ -140,13 +141,13 @@ int main(){
     {
         float done = imWidth*imHeight - (float)pool.get_remaining();
         float percentage = done/(imWidth*imHeight);
-        std::cout << percentage*100 << "%" << std::endl;
+        spdlog::info("{}%", percentage * 100);
         sleep(1);
     }
 
     pool.join();
     if(!im.savePPM("result.ppm")){
-        std::cout << "Failed to save image" << std::endl;
+        spdlog::error("Failed to save image");
     }
 }
 

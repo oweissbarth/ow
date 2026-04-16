@@ -5,7 +5,7 @@
 #include <sstream>
 #include <filesystem>
 #include <optional>
-#include <iostream>
+#include <spdlog/spdlog.h>
 
 
 namespace ow::utils
@@ -18,7 +18,7 @@ namespace ow::utils
         #endif
 
         if(!std::filesystem::exists(path)){
-            std::cout << "file " << path << " does not exist" << std::endl;
+            spdlog::error("file {} does not exist", path.string());
             return {};
         }
 

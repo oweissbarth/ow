@@ -3,7 +3,7 @@
 #include "imgui/bindings/imgui_impl_opengl3.h"
 
 #include <stdio.h>
-#include <iostream>
+#include <spdlog/spdlog.h>
 
 #include <glad/gl.h>
 
@@ -19,7 +19,7 @@ int main()
     bool should_quit = false;
 
     if (SDL_Init(SDL_INIT_EVENTS) < 0) {
-            std::cout << "Failed to initialize SDL: " << SDL_GetError() << std::endl;
+            spdlog::error("Failed to initialize SDL: {}", SDL_GetError());
             return 1;
         }
 
@@ -42,19 +42,19 @@ int main()
 
     // CREATE AND SDL WINDOW CONFIGURED FOR OPENGL:
     if (0 == (main_window = SDL_CreateWindow("OpenGL Init Example", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, screen_width, screen_height, SDL_WINDOW_OPENGL))) {
-        std::cout <<"Failed to create window: " << SDL_GetError() << std::endl;
+        spdlog::error("Failed to create window: {}", SDL_GetError());
         return 1;
     }
 
     // CREATE THE OPENGL CONTEXT AND MAKE IT CURRENT:
     if(NULL == (gl_context = SDL_GL_CreateContext(main_window))) {
-         std::cout << "Failed to create OpenGL context" << std::endl;
+            spdlog::error("Failed to create OpenGL context");
          return 1;
     }
     else SDL_GL_MakeCurrent(main_window, gl_context);
 
     if (!gladLoadGL((GLADloadfunc)SDL_GL_GetProcAddress)) {
-        std::cout << "Failed to initialize glad" << std::endl;
+        spdlog::error("Failed to initialize glad");
         return 1;
     }
 
@@ -62,9 +62,9 @@ int main()
     SDL_VERSION(&info.version)
     if (SDL_GetWindowWMInfo(main_window,&info)) { 
         if (info.subsystem == SDL_SYSWM_WAYLAND) {
-            std::cout << "Wayland detected" << std::endl;
+            spdlog::info("Wayland detected");
         }else{
-            std::cout << "Not Wayland" << std::endl;
+            spdlog::info("Not Wayland");
         }
     }
 

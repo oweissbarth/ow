@@ -14,8 +14,8 @@
 #include "examples/application/SDLWindowBackend.hpp"
 
 #include <GL/gl.h>
-#include <iostream>
 #include <memory>
+#include <spdlog/spdlog.h>
 
 
 #include <glad/gl.h>
@@ -29,7 +29,7 @@ using namespace ow;
 int main(int argc, char** argv)
 {
     if(argc != 3){
-        std::cout << "Usage: " << argv[0] <<" <path> <environment>" << std::endl;
+        spdlog::error("Usage: {} <path> <environment>", argv[0]);
         return 1;
     }
 
@@ -39,7 +39,7 @@ int main(int argc, char** argv)
     constexpr int screen_height = 480;
 
     if(!app.initialize_window(screen_width, screen_height)){
-        std::cout << "Failed to initialize window" << std::endl;
+        spdlog::error("Failed to initialize window");
         return 1;
     }
 
@@ -56,28 +56,28 @@ int main(int argc, char** argv)
 
     auto environmentMap = io::ImageLoader::load(std::string(argv[2]));
     if(!engine.set_environment_map(environmentMap)){
-        std::cout << "failed to set environment map" << std::endl;
+        spdlog::error("failed to set environment map");
         return 1;
     }
 
     if(!quad_engine.set_image(environmentMap)){
-        std::cout << "failed to set quad image" << std::endl;
+        spdlog::error("failed to set quad image");
         return 1;
     }
 
     if(!engine.prepare_render()){
-        std::cout << "failed to prepare rendering "<< std:: endl;
+        spdlog::error("failed to prepare rendering");
         return 1;
     }
 
     if(!quad_engine.prepare_render()){
-        std::cout << "failed to prepare quad rendering "<< std:: endl;
+        spdlog::error("failed to prepare quad rendering");
         return 1;
     }
 
     WindowBackend::WindowSize size = app.get_window_size();
     if(!backend.setup_viewport(0, 0, size.width, size.height)){
-        std::cout << "Failed to setup viewport" << std::endl;
+        spdlog::error("Failed to setup viewport");
         return 1;
     }
 
