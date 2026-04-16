@@ -126,9 +126,23 @@ if(!backend.init()){
 
         //quad_engine.render(viewMatrix, projectionMatrix, camPos);
 
+        const auto debugInfo = engine.get_debug_info();
+
         // render your GUI
         ImGui::Begin("Demo window");
         ImGui::SliderFloat("Exposure", &exposure, -10, 10);
+
+        ImGui::Separator();
+        for(const auto& info: debugInfo){
+            if(info.data.type() == typeid(float)){
+                ImGui::Text("%s: %.2f ms", info.name.c_str(), std::any_cast<float>(info.data));
+            }
+            if(info.data.type() == typeid(render::Texture)){
+                ImGui::Text("%s:", info.name.c_str());
+                auto t = std::any_cast<render::Texture>(info.data);
+                ImGui::Image(t.texture_ref, ImVec2(512, 512*3/4), ImVec2(0, 1), ImVec2(1, 0));
+            }
+        }
         ImGui::End();
 
         // Render dear imgui into screen

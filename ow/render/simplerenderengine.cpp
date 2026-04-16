@@ -7,6 +7,8 @@
 #include "ow/render/renderingbackend.h"
 #include "ow/render/shader.h"
 #include "ow/render/cubemapfilter.hpp"
+#include "ow/render/texture.hpp"
+#include "ow/utils/timer.h"
 #include "simplerenderengine.h"
 #include <spdlog/spdlog.h>
 
@@ -80,6 +82,7 @@ namespace ow::render {
     }
 
     bool SimpleRenderEngine::render(const math::Mat4f& viewMatrix, const math::Mat4f& projectionMatrix, const math::Vec3f& cameraPosition) {
+util::Timer renderTimer;
 
         if(!m_backend.clear()) [[unlikely]]{
             spdlog::error("Failed to clear");
@@ -163,5 +166,14 @@ namespace ow::render {
 
     bool SimpleRenderEngine::shutdown() {
         return true;
+    }
+
+    std::vector<DebugInfo> SimpleRenderEngine::get_debug_info() const {
+        std::vector<DebugInfo> debugInfoVec;
+        debugInfoVec.reserve(m_debugInfo.size());
+        for(const auto& [key, debugInfo]: m_debugInfo){
+            debugInfoVec.push_back(debugInfo);
+        }
+        return debugInfoVec;
     }
 }

@@ -4,7 +4,7 @@
 #include "ow/cg/image.h"
 #include "ow/render/renderingbackend.h"
 #include "ow/render/uniform.h"
-#
+#include "ow/render/debuginfo.h"
 
 namespace ow::render {
 
@@ -15,6 +15,7 @@ public:
   virtual bool register_object(const cg::Object& object) = 0;
   virtual bool prepare_render() = 0;
   virtual bool render(const math::Mat4f& viewMatrix, const math::Mat4f& projectionMatrix, const math::Vec3f& cameraPosition) = 0;
+[[nodiscard]] virtual std::vector<DebugInfo> get_debug_info() const { return {}; }
   virtual bool shutdown() = 0;
 
 protected:
