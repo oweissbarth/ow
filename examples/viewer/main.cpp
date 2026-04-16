@@ -35,8 +35,8 @@ int main(int argc, char** argv)
 
     SDLWindowBackend app;
 
-    constexpr int screen_width = 640;
-    constexpr int screen_height = 480;
+    constexpr int screen_width = 1280;
+    constexpr int screen_height = 720;
 
     if(!app.initialize_window(screen_width, screen_height)){
         spdlog::error("Failed to initialize window");
