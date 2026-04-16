@@ -46,6 +46,10 @@ int main(int argc, char** argv)
     auto scene = io::GLTFLoader::load(std::string(argv[1]));
 
     const render::OpenGLRenderBackend backend{};
+if(!backend.init()){
+        spdlog::error("Failed to initialize OpenGL backend");
+        return 1;
+    }
     render::SimpleRenderEngine engine(backend);
 
     render::QuadRenderEngine quad_engine(backend);
