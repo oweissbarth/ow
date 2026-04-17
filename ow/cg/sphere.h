@@ -1,5 +1,6 @@
 #pragma once
 
+#include "ow/cg/pbr_material.h"
 #include "ow/math/vec3.h"
 
 #include "hittable.h"
@@ -13,9 +14,7 @@ class Ray;
 
 class Sphere : public Hittable {
  public:
-  Sphere(const math::Vec3f& center,
-         const float& radius,
-         std::shared_ptr<Material> material)
+  Sphere(const math::Vec3f& center, const float& radius, PBRMaterial material)
       : center(center), radius(radius), material(material) {}
 
   bool intersect(const Ray& ray,
@@ -26,7 +25,7 @@ class Sphere : public Hittable {
 
   math::Vec3f center;
   float radius;
-  std::shared_ptr<Material> material;
+  PBRMaterial material;
 };
 
 }  // namespace ow::cg

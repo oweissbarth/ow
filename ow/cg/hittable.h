@@ -1,6 +1,7 @@
 #pragma once
 
 #include "material.h"
+#include "ow/cg/pbr_material.h"
 #include "ow/math/vec3.h"
 #include "ray.h"
 
@@ -14,7 +15,7 @@ struct HitRecord {
   math::Vec3f normal;
   float t;
   bool front_face;
-  std::shared_ptr<Material> material;
+  PBRMaterial material;
 
   void set_face_normal(const Ray& ray, const math::Vec3f& outward_normal) {
     front_face = math::dot(ray.direction, outward_normal) < 0;

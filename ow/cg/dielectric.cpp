@@ -11,7 +11,8 @@ bool Dielectric::scatter(const Ray& ray,
                          math::Vec3f& attenuation,
                          Ray& scattered) const {
   attenuation = math::Vec3f(1.0f, 1.0f, 1.0f);
-  float refraction_ratio = hit.front_face ? (1.0f / m_ior) : m_ior;
+  float refraction_ratio =
+      hit.front_face ? (1.0f / hit.material.ior) : hit.material.ior;
 
   float cos_theta = std::fmin(math::dot(ray.direction, hit.normal), 1.0);
   float sin_theta = std::sqrt(1.0f - cos_theta * cos_theta);

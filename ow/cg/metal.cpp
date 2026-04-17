@@ -10,10 +10,10 @@ bool Metal::scatter(const Ray& ray,
                     math::Vec3f& attenuation,
                     Ray& scattered) const {
   math::Vec3f reflected_direction = reflect(ray.direction, hit.normal);
-  scattered =
-      Ray(hit.pos, (reflected_direction + m_roughness * random_in_unit_sphere())
-                       .normalized());
-  attenuation = m_albedo;
+  scattered = Ray(hit.pos, (reflected_direction +
+                            hit.material.roughness * random_in_unit_sphere())
+                               .normalized());
+  attenuation = hit.material.albedo;
   return dot(scattered.direction, hit.normal) > 0;
 }
 }  // namespace ow::cg

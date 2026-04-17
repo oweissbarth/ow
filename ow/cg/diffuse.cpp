@@ -12,7 +12,7 @@ bool Diffuse::scatter(const Ray& ray,
   if (scatter_direction.near_zero())
     scatter_direction = hit.normal;
   scattered = Ray(hit.pos, scatter_direction.normalized());
-  attenuation = m_albedo;
+  attenuation = hit.material.albedo;
   return true;
 }
 }  // namespace ow::cg

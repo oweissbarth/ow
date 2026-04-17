@@ -5,6 +5,7 @@
 #include "ow/cg/hittable_list.h"
 #include "ow/cg/image.h"
 #include "ow/cg/metal.h"
+#include "ow/cg/pbr_material.h"
 #include "ow/cg/ray.h"
 #include "ow/cg/sampler.h"
 #include "ow/cg/sphere.h"
@@ -23,6 +24,12 @@ math::Vec3f background(const cg::Ray& ray) {
   float t = 0.5 * (ray.direction.y + 1.0);
   return (1 - t) * math::Vec3f(1.0, 1.0, 1.0) + t * math::Vec3f(0.5, 0.7, 1.0);
 }
+namespace {
+cg::Metal metalMat;
+cg::Diffuse diffuseMat;
+cg::Dielectric dielectricMat;
+
+}  // namespace
 
 math::Vec3f ray_color(const cg::Ray& ray,
                       const cg::Hittable& hitable,
@@ -36,7 +43,13 @@ math::Vec3f ray_color(const cg::Ray& ray,
   if (hit) {
     math::Vec3f attenuation;
     cg::Ray scattered;
-    if (record.material->scatter(ray, record, attenuation, scattered)) {
+    bool scatter_result = false;
+    if (record.material.metallic == 1) {
+      scatter_result = metalMat.scatter(ray, record, attenuation, scattered);
+    } else {
+      scatter_result = diffuseMat.scatter(ray, record, attenuation, scattered);
+    }
+    if (scatter_result) {
       return attenuation * ray_color(scattered, hitable, depth - 1);
     }
     return {0, 0, 0};
@@ -66,8 +79,11 @@ void trace_pixel(math::Vec3f pixel,
 
 cg::HittableList final_scene() {
   cg::HittableList world;
-  auto material_ground =
-      std::make_shared<cg::Diffuse>(math::Vec3f(0.5f, 0.5f, 0.5f));
+  cg::PBRMaterial material_ground{.albedo = math::Vec3f(0.5f, 0.5f, 0.5f),
+                                  .metallic = 0,
+                                  .roughness = 1.0f,
+                                  .emissive = math::Vec3f(0.0f, 0.0f, 0.0f),
+                                  .ior = 1.0f};
   world.add(std::make_shared<cg::Sphere>(math::Vec3f(0.0, -1000, 0), 1000,
                                          material_ground));
 
@@ -77,30 +93,50 @@ cg::HittableList final_scene() {
       math::Vec3f position(a + 0.9 * cg::random_float(), 0.2,
                            b + 0.9 * cg::random_float());
       if ((position - math::Vec3f(4, 0.2, 0)).length() > 0.9) {
-        std::shared_ptr<cg::Material> sphere_mat;
+        cg::PBRMaterial sphere_mat;
         if (mat_random < 0.8) {
-          sphere_mat =
-              std::make_shared<cg::Diffuse>(cg::random() * cg::random());
+          sphere_mat = {.albedo = cg::random() * cg::random(),
+                        .metallic = 0,
+                        .roughness = 1.0f,
+                        .emissive = math::Vec3f(0.0f, 0.0f, 0.0f),
+                        .ior = 1.0f};
         } else if (mat_random < 0.95) {
-          sphere_mat = std::make_shared<cg::Metal>(cg::random(0.5, 1),
-                                                   cg::random_float(0, 0.5));
+          sphere_mat = {.albedo = cg::random(0.5, 1),
+                        .metallic = 1,
+                        .roughness = cg::random_float(0, 0.5),
+                        .emissive = math::Vec3f(0.0f, 0.0f, 0.0f),
+                        .ior = 1.0f};
         } else {
-          sphere_mat = std::make_shared<cg::Dielectric>(1.5);
+          sphere_mat = {.albedo = math::Vec3f(1.0f, 1.0f, 1.0f),
+                        .metallic = 0,
+                        .roughness = 0,
+                        .emissive = math::Vec3f(0.0f, 0.0f, 0.0f),
+                        .ior = 1.5f};
         }
         spdlog::debug("adding sphere");
         world.add(std::make_shared<cg::Sphere>(position, 0.2, sphere_mat));
       }
     }
   }
-  std::shared_ptr<cg::Material> mat1 = std::make_shared<cg::Dielectric>(1.5);
+  cg::PBRMaterial mat1 = {.albedo = math::Vec3f(1.0f, 1.0f, 1.0f),
+                          .metallic = 0,
+                          .roughness = 0,
+                          .emissive = math::Vec3f(0.0f, 0.0f, 0.0f),
+                          .ior = 1.5f};
   world.add(std::make_shared<cg::Sphere>(math::Vec3f(0, 1, 0), 1.0, mat1));
 
-  std::shared_ptr<cg::Material> mat2 =
-      std::make_shared<cg::Diffuse>(math::Vec3f(0.4, 0.2, 0.1));
+  cg::PBRMaterial mat2 = {.albedo = math::Vec3f(0.4, 0.2, 0.1),
+                          .metallic = 0,
+                          .roughness = 1.0f,
+                          .emissive = math::Vec3f(0.0f, 0.0f, 0.0f),
+                          .ior = 1.0f};
   world.add(std::make_shared<cg::Sphere>(math::Vec3f(-4, 1, 0), 1.0, mat2));
 
-  std::shared_ptr<cg::Material> mat3 =
-      std::make_shared<cg::Metal>(math::Vec3f(0.7, 0.6, 0.5), 0.0);
+  cg::PBRMaterial mat3 = {.albedo = math::Vec3f(0.7, 0.6, 0.5),
+                          .metallic = 1,
+                          .roughness = 0.0f,
+                          .emissive = math::Vec3f(0.0f, 0.0f, 0.0f),
+                          .ior = 1.0f};
   world.add(std::make_shared<cg::Sphere>(math::Vec3f(4, 1, 0), 1.0, mat3));
 
   return world;
@@ -109,8 +145,8 @@ cg::HittableList final_scene() {
 int main() {
   /*const int imWidth = 600;
   const int imHeight = 400;*/
-  const int imWidth = 1500;
-  const int imHeight = 1000;
+  const int imWidth = 150;
+  const int imHeight = 100;
 
   cg::Image im(imWidth, imHeight);
 

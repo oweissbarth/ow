@@ -11,7 +11,7 @@ bool HittableList::intersect(const Ray& ray,
   bool first = true;
   bool any_hit = false;
 
-  for (auto h : m_hittables) {
+  for (const auto& h : m_hittables) {
     bool hit = h->intersect(ray, current, t_min, t_max);
     if (hit && (first || current.t < hit_record.t)) {
       first = false;
