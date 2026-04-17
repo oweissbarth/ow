@@ -14,4 +14,5 @@ Checks: '-*,
           -readability-braces-around-statements,
           -modernize-use-trailing-return-type,
           -readability-use-anyofallof
+          -readability-identifier-length
           -performance-avoid-endl'
