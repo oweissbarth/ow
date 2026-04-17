@@ -1,6 +1,7 @@
 
 #include "ow/render/simplerenderengine.h"
 #include <spdlog/spdlog.h>
+#include "ow/cg/image.h"
 #include "ow/cg/mesh.h"
 #include "ow/cg/object.h"
 #include "ow/math/vec4.h"
@@ -114,7 +115,8 @@ bool SimpleRenderEngine::set_exposure(float exposure) {
   return true;
 }
 
-bool SimpleRenderEngine::set_environment_map(const cg::Image& environmentMap) {
+bool SimpleRenderEngine::set_environment_map(
+    const cg::Image<cg::PixelF32>& environmentMap) {
   auto opt_equirectangular = m_backend.upload_texture(environmentMap);
   if (!opt_equirectangular.has_value()) {
     spdlog::error("Failed to upload environment map");

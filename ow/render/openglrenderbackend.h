@@ -1,5 +1,6 @@
 #pragma once
 
+#include "ow/cg/image.h"
 #include "ow/render/batch.h"
 #include "ow/render/framebuffer.hpp"
 #include "ow/render/renderingbackend.h"
@@ -36,7 +37,7 @@ class OpenGLRenderBackend : public RenderBackend {
   [[nodiscard]] bool set_uniform(const uint32_t shader_ref,
                                  const Uniform<int>& uniform) const override;
   [[nodiscard]] std::optional<Texture> upload_texture(
-      const cg::Image& image) const override;
+      const cg::Image<cg::PixelF32>& image) const override;
   [[nodiscard]] std::optional<Texture> create_texture(
       unsigned int width,
       unsigned int height,

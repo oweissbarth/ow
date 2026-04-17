@@ -26,7 +26,7 @@ class RenderBackend {
   [[nodiscard]] virtual bool prepare_shader(const Shader& shader,
                                             Batch& batch) const = 0;
   [[nodiscard]] virtual std::optional<Texture> upload_texture(
-      const cg::Image& image) const = 0;
+      const cg::Image<cg::PixelF32>& image) const = 0;
   [[nodiscard]] virtual std::optional<Texture> create_texture(
       unsigned int width,
       unsigned int height,

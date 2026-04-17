@@ -9,6 +9,7 @@
 #include "ow/cg/ray.h"
 #include "ow/cg/sampler.h"
 #include "ow/cg/sphere.h"
+#include "ow/math/vec3.h"
 #include "ow/utils/threadpool.h"
 
 #include <spdlog/spdlog.h>
@@ -61,7 +62,7 @@ void trace_pixel(math::Vec3f pixel,
                  const cg::Camera& cam,
                  const int samples_per_pixel,
                  const cg::Hittable& world,
-                 cg::Image& im) {
+                 cg::Image<cg::PixelF32>& im) {
   math::Vec3f c;
   for (int s = 0; s < samples_per_pixel; ++s) {
     auto r = (float(pixel.x) + cg::random_float()) / im.get_width();
@@ -74,7 +75,7 @@ void trace_pixel(math::Vec3f pixel,
   c.g = std::sqrt(c.g / float(samples_per_pixel));
   c.r = std::sqrt(c.r / float(samples_per_pixel));
   c.b = std::sqrt(c.b / float(samples_per_pixel));
-  im.set(pixel.x, pixel.y, c);
+  im.set(pixel.x, pixel.y, cg::PixelF32{.r = c.r, .g = c.g, .b = c.b});
 }
 
 cg::HittableList final_scene() {

@@ -1,5 +1,6 @@
 #pragma once
 
+#include "ow/cg/image.h"
 #include "ow/render/batchingStrategy.h"
 #include "ow/render/framebuffer.hpp"
 #include "ow/render/passes/forwardpass.h"
@@ -22,7 +23,7 @@ class SimpleRenderEngine : public RenderEngine {
   bool register_object(const cg::Object& object) override;
   bool prepare_render() override;
   bool set_exposure(float exposure);
-  bool set_environment_map(const cg::Image& environmentMap);
+  bool set_environment_map(const cg::Image<cg::PixelF32>& environmentMap);
   bool render(const math::Mat4f& viewMatrix,
               const math::Mat4f& projectionMatrix,
               const math::Vec3f& cameraPosition,

@@ -3,5 +3,5 @@
 #include "ow/cg/image.h"
 
 namespace ow::io::ImageLoader {
-cg::Image load(const std::string& path);
+cg::Image<cg::PixelF32> load(const std::string& path);
 }

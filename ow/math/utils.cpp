@@ -3,13 +3,6 @@
 #include <cmath>
 
 namespace ow::math {
-float clamp(float x, float min, float max) {
-  if (x < min)
-    return min;
-  if (x > max)
-    return max;
-  return x;
-}
 
 bool equals(float a, float b, float epsilon) {
   return std::fabs(a - b) < epsilon;

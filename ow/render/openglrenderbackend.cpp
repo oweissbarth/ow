@@ -1,4 +1,5 @@
 #include "ow/render/openglrenderbackend.h"
+#include "ow/cg/image.h"
 #include "ow/render/shader.h"
 #include "ow/render/texture.hpp"
 
@@ -233,7 +234,7 @@ bool OpenGLRenderBackend::deactivate_shader() const {
 }
 
 std::optional<Texture> OpenGLRenderBackend::upload_texture(
-    const cg::Image& image) const {
+    const cg::Image<cg::PixelF32>& image) const {
   GLuint textureID;
   glGenTextures(1, &textureID);
   glBindTexture(GL_TEXTURE_2D, textureID);
