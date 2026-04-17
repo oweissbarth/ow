@@ -8,7 +8,6 @@
 #include "ow/math/utils.h"
 #include "ow/math/vec3.h"
 #include "ow/render/openglrenderbackend.h"
-#include "ow/render/quadrenderengine.h"
 #include "ow/render/simplerenderengine.h"
 
 #include "examples/application/SDLWindowBackend.hpp"
@@ -49,8 +48,6 @@ int main(int argc, char** argv) {
   }
   render::SimpleRenderEngine engine(backend);
 
-  render::QuadRenderEngine quad_engine(backend);
-
   for (const auto& object : scene->objects()) {
     engine.register_object(*object);
   }
@@ -61,18 +58,8 @@ int main(int argc, char** argv) {
     return 1;
   }
 
-  if (!quad_engine.set_image(environmentMap)) {
-    spdlog::error("failed to set quad image");
-    return 1;
-  }
-
   if (!engine.prepare_render()) {
     spdlog::error("failed to prepare rendering");
-    return 1;
-  }
-
-  if (!quad_engine.prepare_render()) {
-    spdlog::error("failed to prepare quad rendering");
     return 1;
   }
 
@@ -122,9 +109,6 @@ int main(int argc, char** argv) {
 
     engine.render(viewMatrix, projectionMatrix, camPos, size.width,
                   size.height);
-
-    // quad_engine.render(viewMatrix, projectionMatrix, camPos);
-
     const auto debugInfo = engine.get_debug_info();
 
     // render your GUI
