@@ -25,7 +25,7 @@ class ImGuiExample(ConanFile):
             del self.options.wayland
 
     def requirements(self):
-        self.requires("tinygltf/2.9.7")
+        self.requires("tinygltf/3.1.0")
         self.requires("pcg-cpp/cci.20220409")
         self.requires("glad/2.0.8")
         self.requires("sdl/3.4.16")

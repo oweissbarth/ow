@@ -3,12 +3,11 @@
 #include "ow/cg/pbr_material.h"
 #include "ow/io/sceneloader.h"
 
-namespace tinygltf {
-struct Node;
-struct Model;
-struct Accessor;
-struct Material;
-}  // namespace tinygltf
+// Forward declarations of the tinygltf 3 (C API) types.
+struct tg3_node;
+struct tg3_model;
+struct tg3_accessor;
+struct tg3_material;
 
 namespace ow::cg {
 class Camera;
@@ -21,16 +20,16 @@ class GLTFLoader : public SceneLoader {
   static std::shared_ptr<cg::Scene> load(const std::string& path);
 
  private:
-  static std::shared_ptr<cg::Camera> load_camera(const tinygltf::Node& node,
-                                                 const tinygltf::Model& model);
-  static std::shared_ptr<cg::Object> load_object(const tinygltf::Node& node,
-                                                 const tinygltf::Model& model);
+  static std::shared_ptr<cg::Camera> load_camera(const tg3_node& node,
+                                                 const tg3_model& model);
+  static std::shared_ptr<cg::Object> load_object(const tg3_node& node,
+                                                 const tg3_model& model);
   template <typename T>
   static std::vector<math::Vec3<T>> load_from_buffer(
-      const tinygltf::Accessor& accessor,
-      const tinygltf::Model& model);
+      const tg3_accessor& accessor,
+      const tg3_model& model);
 
   static std::shared_ptr<cg::PBRMaterial> load_material(
-      const tinygltf::Material& material);
+      const tg3_material& material);
 };
 }  // namespace ow::io
