@@ -2,7 +2,7 @@
 #include "ow/cg/mesh.h"
 #include "ow/cg/object.h"
 #include "ow/interactive/camera_controller.h"
-#include "ow/interactive/sdl2_input_handler.h"
+#include "ow/interactive/sdl3_input_handler.h"
 #include "ow/io/gltf.h"
 #include "ow/io/imageloader.h"
 #include "ow/math/utils.h"
@@ -81,7 +81,7 @@ int main(int argc, char** argv) {
       fov_radians, aspect_ratio, near_plane, far_plane);
   auto controller = std::make_shared<interaction::TurntableCameraController>();
 
-  interaction::SDL2InputHandler input_handler{};
+  interaction::SDL3InputHandler input_handler{};
 
   input_handler.register_listener(controller);
 

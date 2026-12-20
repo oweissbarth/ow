@@ -1,23 +1,23 @@
-#include "sdl2_input_handler.h"
-#include <SDL2/SDL_events.h>
+#include "sdl3_input_handler.h"
+#include <SDL3/SDL_events.h>
 #include <iostream>
 #include "camera_controller.h"
 #include "ow/interactive/camera_controller.h"
 
 namespace ow::interaction {
 
-int MyEventFunction(void* userdata, SDL_Event* event) {
-  auto handler = static_cast<SDL2InputHandler*>(userdata);
+bool MyEventFunction(void* userdata, SDL_Event* event) {
+  auto handler = static_cast<SDL3InputHandler*>(userdata);
   switch (event->type) {
-    case SDL_MOUSEMOTION:
+    case SDL_EVENT_MOUSE_MOTION:
       handler->setMousePosition(math::Vec2f(event->motion.x, event->motion.y));
       break;
     // Handle mouse wheel scroll
-    case SDL_MOUSEWHEEL:
+    case SDL_EVENT_MOUSE_WHEEL:
       handler->setMouseScroll(event->wheel.y);
       break;
     // Handle mouse button press
-    case SDL_MOUSEBUTTONDOWN:
+    case SDL_EVENT_MOUSE_BUTTON_DOWN:
       switch (event->button.button) {
         case SDL_BUTTON_LEFT:
           handler->setMouseButton(MouseButton::LEFT);
@@ -34,39 +34,39 @@ int MyEventFunction(void* userdata, SDL_Event* event) {
       }
       break;
     // Handle mouse button release
-    case SDL_MOUSEBUTTONUP:
+    case SDL_EVENT_MOUSE_BUTTON_UP:
       handler->setMouseButton(MouseButton::NONE);
       break;
   };
-  return 0;
+  return true;
 }
 
-SDL2InputHandler::SDL2InputHandler() {
+SDL3InputHandler::SDL3InputHandler() {
   SDL_AddEventWatch(MyEventFunction, this);
 }
 
-SDL2InputHandler::~SDL2InputHandler() {
-  SDL_DelEventWatch(MyEventFunction, nullptr);
+SDL3InputHandler::~SDL3InputHandler() {
+  SDL_RemoveEventWatch(MyEventFunction, this);
 }
 
-void SDL2InputHandler::setMousePosition(math::Vec2f pos) {
+void SDL3InputHandler::setMousePosition(math::Vec2f pos) {
   m_cur_pos = pos;
   for (auto& listener : m_listeners) {
     listener->mouseMoveEvent(MouseMoveEvent{pos, m_mouse_button, m_modifier});
   }
 }
 
-void SDL2InputHandler::setMouseScroll(float delta) {
+void SDL3InputHandler::setMouseScroll(float delta) {
   for (auto& listener : m_listeners) {
     listener->mouseScrollEvent(MouseScrollEvent{delta});
   }
 }
 
-void SDL2InputHandler::setMouseButton(MouseButton button) {
+void SDL3InputHandler::setMouseButton(MouseButton button) {
   m_mouse_button = button;
 }
 
-void SDL2InputHandler::register_listener(
+void SDL3InputHandler::register_listener(
     std::shared_ptr<CameraController> listener) {
   m_listeners.push_back(listener);
 }

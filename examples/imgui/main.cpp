@@ -1,14 +1,14 @@
 #include <imgui.h>
 #include "imgui/bindings/imgui_impl_opengl3.h"
-#include "imgui/bindings/imgui_impl_sdl2.h"
+#include "imgui/bindings/imgui_impl_sdl3.h"
 
 #include <spdlog/spdlog.h>
 #include <stdio.h>
+#include <string_view>
 
 #include <glad/gl.h>
 
-#include <SDL2/SDL.h>
-#include <SDL2/SDL_syswm.h>
+#include <SDL3/SDL.h>
 
 int main() {
   int screen_width = 640, screen_height = 480;
@@ -17,7 +17,7 @@ int main() {
   SDL_Event event = {0};
   bool should_quit = false;
 
-  if (SDL_Init(SDL_INIT_EVENTS) < 0) {
+  if (!SDL_Init(SDL_INIT_EVENTS)) {
     spdlog::error("Failed to initialize SDL: {}", SDL_GetError());
     return 1;
   }
@@ -40,10 +40,8 @@ int main() {
   SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, 1);
 
   // CREATE AND SDL WINDOW CONFIGURED FOR OPENGL:
-  if (0 == (main_window =
-                SDL_CreateWindow("OpenGL Init Example", SDL_WINDOWPOS_CENTERED,
-                                 SDL_WINDOWPOS_CENTERED, screen_width,
-                                 screen_height, SDL_WINDOW_OPENGL))) {
+  if (0 == (main_window = SDL_CreateWindow("OpenGL Init Example", screen_width,
+                                           screen_height, SDL_WINDOW_OPENGL))) {
     spdlog::error("Failed to create window: {}", SDL_GetError());
     return 1;
   }
@@ -60,14 +58,11 @@ int main() {
     return 1;
   }
 
-  SDL_SysWMinfo info;
-  SDL_VERSION(&info.version)
-  if (SDL_GetWindowWMInfo(main_window, &info)) {
-    if (info.subsystem == SDL_SYSWM_WAYLAND) {
-      spdlog::info("Wayland detected");
-    } else {
-      spdlog::info("Not Wayland");
-    }
+  const char* video_driver = SDL_GetCurrentVideoDriver();
+  if (video_driver != nullptr && std::string_view(video_driver) == "wayland") {
+    spdlog::info("Wayland detected");
+  } else {
+    spdlog::info("Not Wayland");
   }
 
   // Initialize ImGui
@@ -75,7 +70,7 @@ int main() {
   ImGui::CreateContext();
   ImGuiIO& io = ImGui::GetIO();
 
-  ImGui_ImplSDL2_InitForOpenGL(main_window, gl_context);
+  ImGui_ImplSDL3_InitForOpenGL(main_window, gl_context);
   ImGui_ImplOpenGL3_Init();
 
   ImGui::StyleColorsDark();
@@ -84,13 +79,13 @@ int main() {
     glClearColor(0, 0, 0, 1);
     glClear(GL_COLOR_BUFFER_BIT);
     while (SDL_PollEvent(&event) != 0) {
-      ImGui_ImplSDL2_ProcessEvent(&event);
+      ImGui_ImplSDL3_ProcessEvent(&event);
       switch (event.type) {
-        case SDL_QUIT:
+        case SDL_EVENT_QUIT:
           should_quit = true;
           break;
-        case SDL_KEYDOWN:
-          switch (event.key.keysym.sym) {
+        case SDL_EVENT_KEY_DOWN:
+          switch (event.key.key) {
             case SDLK_ESCAPE:
               should_quit = true;
               break;
@@ -101,7 +96,7 @@ int main() {
 
     // feed inputs to dear imgui, start new frame
     ImGui_ImplOpenGL3_NewFrame();
-    ImGui_ImplSDL2_NewFrame();
+    ImGui_ImplSDL3_NewFrame();
     ImGui::NewFrame();
 
     // render your GUI
@@ -118,7 +113,7 @@ int main() {
 
   // Cleanup
   ImGui_ImplOpenGL3_Shutdown();
-  ImGui_ImplSDL2_Shutdown();
+  ImGui_ImplSDL3_Shutdown();
   ImGui::DestroyContext();
 
   SDL_Quit();

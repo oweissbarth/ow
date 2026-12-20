@@ -1,17 +1,18 @@
 #include "SDLWindowBackend.hpp"
 
-#include <SDL2/SDL.h>
-#include <SDL2/SDL_syswm.h>
+#include <SDL3/SDL.h>
 #include <glad/gl.h>
 
 #include <imgui.h>
 #include "imgui_impl_opengl3.h"
-#include "imgui_impl_sdl2.h"
+#include "imgui_impl_sdl3.h"
 
 #include <spdlog/spdlog.h>
 
+#include <string_view>
+
 bool SDLWindowBackend::initialize_window(int width, int height) {
-  if (SDL_Init(SDL_INIT_EVENTS) < 0) {
+  if (!SDL_Init(SDL_INIT_EVENTS)) {
     spdlog::error("Failed to initialize SDL: {}", SDL_GetError());
     return false;
   }
@@ -41,8 +42,7 @@ bool SDLWindowBackend::initialize_window(int width, int height) {
 
   // CREATE AND SDL WINDOW CONFIGURED FOR OPENGL:
   m_main_window = SDL_CreateWindow(
-      "OpenGL Init Example", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
-      width, height, SDL_WINDOW_OPENGL);
+      "OpenGL Init Example", width, height, SDL_WINDOW_OPENGL);
   if (m_main_window == nullptr) {
     spdlog::error("Failed to create window: {}", SDL_GetError());
     return false;
@@ -62,21 +62,18 @@ bool SDLWindowBackend::initialize_window(int width, int height) {
     return false;
   }
 
-  SDL_SysWMinfo info;
-  SDL_VERSION(&info.version)
-  if (SDL_GetWindowWMInfo(m_main_window, &info) != 0U) {
-    if (info.subsystem == SDL_SYSWM_WAYLAND) {
-      spdlog::info("Wayland detected");
-    } else {
-      spdlog::info("Not Wayland");
-    }
+  const char* video_driver = SDL_GetCurrentVideoDriver();
+  if (video_driver != nullptr && std::string_view(video_driver) == "wayland") {
+    spdlog::info("Wayland detected");
+  } else {
+    spdlog::info("Not Wayland");
   }
 
   IMGUI_CHECKVERSION();
   ImGui::CreateContext();
   ImGuiIO& io = ImGui::GetIO();
 
-  if (!ImGui_ImplSDL2_InitForOpenGL(m_main_window, m_gl_context)) {
+  if (!ImGui_ImplSDL3_InitForOpenGL(m_main_window, m_gl_context)) {
     spdlog::error("Failed to init imgui");
     return false;
   }
@@ -94,13 +91,13 @@ void SDLWindowBackend::process_events() {
     for (auto& handler : m_event_handlers) {
       handler(event);
     }
-    ImGui_ImplSDL2_ProcessEvent(&event);
+    ImGui_ImplSDL3_ProcessEvent(&event);
     switch (event.type) {
-      case SDL_QUIT:
-        m_should_quit = false;
+      case SDL_EVENT_QUIT:
+        m_should_quit = true;
         break;
-      case SDL_KEYDOWN:
-        if (event.key.keysym.sym == SDLK_ESCAPE) {
+      case SDL_EVENT_KEY_DOWN:
+        if (event.key.key == SDLK_ESCAPE) {
           m_should_quit = true;
         }
         break;
@@ -127,10 +124,10 @@ WindowBackend::WindowSize SDLWindowBackend::get_window_size() {
 
 void SDLWindowBackend::shutdown() {
   ImGui_ImplOpenGL3_Shutdown();
-  ImGui_ImplSDL2_Shutdown();
+  ImGui_ImplSDL3_Shutdown();
   ImGui::DestroyContext();
 
-  SDL_GL_DeleteContext(m_gl_context);
+  SDL_GL_DestroyContext(m_gl_context);
   SDL_DestroyWindow(m_main_window);
   SDL_Quit();
 }
@@ -141,6 +138,6 @@ bool SDLWindowBackend::should_quit() const {
 
 void SDLWindowBackend::new_frame() {
   ImGui_ImplOpenGL3_NewFrame();
-  ImGui_ImplSDL2_NewFrame();
+  ImGui_ImplSDL3_NewFrame();
   ImGui::NewFrame();
 }

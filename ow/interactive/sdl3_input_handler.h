@@ -4,18 +4,18 @@
 #include "ow/interactive/camera_controller.h"
 #include "ow/math/vec2.h"
 
-#include <SDL2/SDL.h>
+#include <SDL3/SDL.h>
 
 #include <memory>
 #include <vector>
 
 namespace ow::interaction {
 
-class SDL2InputHandler : public InputHandler {
+class SDL3InputHandler : public InputHandler {
  public:
-  explicit SDL2InputHandler();
+  explicit SDL3InputHandler();
 
-  ~SDL2InputHandler();
+  ~SDL3InputHandler();
 
   void register_listener(std::shared_ptr<CameraController> listener) override;
 
