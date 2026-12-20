@@ -1,6 +1,5 @@
 #include <glm/fwd.hpp>
 #include <glm/glm.hpp>
-#include <glm/gtx/dual_quaternion.hpp>
 #include <glm/gtx/quaternion.hpp>
 #include <glm/gtx/string_cast.hpp>
 #include "ow/math/mat3.h"
