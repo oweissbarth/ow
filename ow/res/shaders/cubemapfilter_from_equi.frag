@@ -16,7 +16,9 @@ uniform sampler2D equirectangular_map;
 vec2 to_equirectangular(vec3 dir){
     float phi = atan(dir.z, dir.x);
     float theta = asin(dir.y);
-    return vec2((phi + PI) / (2.0 * PI), (theta + PI / 2.0) / PI);
+    // Image row 0 is the top of the image (stbi_loadf) and is uploaded at v=0,
+    // so up (+Y) must map to v=0.
+    return vec2((phi + PI) / (2.0 * PI), 1.0 - (theta + PI / 2.0) / PI);
 }
 
 
